@@ -8,7 +8,7 @@ import (
 	"io/fs"
 )
 
-//go:embed static/*
+//go:embed bundle/*
 var static embed.FS
 
 //go:embed templates/*.html
@@ -19,6 +19,6 @@ func Templates() *template.Template {
 }
 
 func StaticFS() fs.FS {
-	fs, _ := fs.Sub(static, "static")
+	fs, _ := fs.Sub(static, "bundle")
 	return fs
 }
