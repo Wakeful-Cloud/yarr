@@ -1,5 +1,5 @@
 # Builder (See https://hub.docker.com/layers/library/alpine/3.24.1/images/sha256-6f5908cdf811d574b30ec394e405ef74ee293bed5af1620a5187d604604a90a8)
-FROM alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b AS builder
+FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS builder
 
 # Set the working directory
 WORKDIR /src
@@ -17,7 +17,7 @@ RUN npm ci
 RUN make host
 
 # Runner (See https://hub.docker.com/layers/library/alpine/3.24.1/images/sha256-6f5908cdf811d574b30ec394e405ef74ee293bed5af1620a5187d604604a90a8)
-FROM alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b
+FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 
 # Set the working directory
 WORKDIR /home/yarr
