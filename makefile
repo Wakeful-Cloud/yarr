@@ -33,7 +33,7 @@ src/platform/versioninfo.rc:
 # build targets
 
 assets:
-	npm run build -- --minify
+	go generate ./src/assets
 
 host: assets
 	go build $(GO_FLAGS) -o out/yarr ./cmd/yarr
@@ -80,10 +80,14 @@ windows_arm64_gui: assets src/platform/versioninfo.rc
 
 YARR_DB ?= local.db
 
-serve: assets
+serve:
 	go run $(GO_FLAGS_DEBUG) ./cmd/yarr -db "$(YARR_DB)" -addr 127.0.0.1:7071
 
-test: assets
+check:
+	npx --yes -p typescript@7.1.2 tsc --noEmit
+	go vet -tags "$(GO_TAGS)" ./...
+
+test: assets check
 	go test $(GO_FLAGS) ./...
 
 .PHONY: \
@@ -93,4 +97,4 @@ test: assets
 	darwin_arm64 darwin_arm64_gui \
 	windows_amd64 windows_amd64_gui \
 	windows_arm64 windows_arm64_gui \
-	serve serve_postgres test
+	serve serve_postgres test check

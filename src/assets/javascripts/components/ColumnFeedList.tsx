@@ -13,8 +13,9 @@ import Icon from "./Icon";
 import Tooltip from "./Tooltip";
 import NewFeed from "./NewFeed";
 import { showToast } from "./Toast";
-import DropdownSettings from "./DropdownSettings";
+import DropdownFeedList from "./DropdownFeedList";
 import DropdownApp from "./DropdownApp";
+import { events } from "../pubsub";
 
 interface TreeFeedNode {
   type: "feed";
@@ -34,12 +35,7 @@ interface ColumnFeedListProps {
   registry: AppRegistry;
   selectedFeedId: Signal<number | null>;
   requiresAuth: boolean;
-  handleRef: { current: ColumnFeedListHandle | null };
   onShowShortcuts: () => void;
-}
-
-export interface ColumnFeedListHandle {
-  navigate: (dir: number) => void;
 }
 
 export default function ColumnFeedList({
@@ -47,7 +43,6 @@ export default function ColumnFeedList({
   registry,
   selectedFeedId,
   requiresAuth,
-  handleRef,
   onShowShortcuts,
 }: ColumnFeedListProps) {
   const { t } = useI18n();
@@ -123,8 +118,7 @@ export default function ColumnFeedList({
       f.id === folder.id ? { ...f, is_expanded } : f,
     );
     const [err] = await to(api.folders.update(folder.id, { is_expanded }));
-    if (err)
-      showToast({ title: "fail_save_folder", description: err }, { level: "fail" });
+    if (err) showToast({ title: "fail_save_folder", description: err }, { level: "fail" });
   };
 
   // Selecting a feed reveals it inside its folder
@@ -157,8 +151,7 @@ export default function ColumnFeedList({
   const fetchAllFeeds = async () => {
     if (registry.loadingFeeds.value > 0) return;
     const [err] = await to(api.feeds.refresh());
-    if (err)
-      showToast({ title: "fail_refresh", description: err }, { level: "fail" });
+    if (err) showToast({ title: "fail_refresh", description: err }, { level: "fail" });
     else registry.refreshStats();
   };
 
@@ -168,8 +161,7 @@ export default function ColumnFeedList({
     if (!form) return;
     menuDropdownRef.current?.hide();
     const [err] = await to(api.upload_opml(form));
-    if (err)
-      showToast({ title: "fail_import", description: err }, { level: "fail" });
+    if (err) showToast({ title: "fail_import", description: err }, { level: "fail" });
     else {
       input.value = "";
       registry.refresh();
@@ -179,8 +171,7 @@ export default function ColumnFeedList({
 
   const logout = async () => {
     const [err] = await to(api.logout());
-    if (err)
-      showToast({ title: "fail_logout", description: err }, { level: "fail" });
+    if (err) showToast({ title: "fail_logout", description: err }, { level: "fail" });
     else document.location.reload();
   };
 
@@ -208,12 +199,7 @@ export default function ColumnFeedList({
     settings.update({ feed: list[newIdx] });
   }, []);
 
-  useEffect(() => {
-    handleRef.current = { navigate: navigateToFeed };
-    return () => {
-      handleRef.current = null;
-    };
-  }, [handleRef, navigateToFeed]);
+  useEffect(() => events.subscribe("navigateFeed", navigateToFeed), [navigateToFeed]);
 
   return (
     <div
@@ -260,7 +246,7 @@ export default function ColumnFeedList({
             </button>
           </Tooltip>
         </div>
-        <DropdownSettings
+        <DropdownFeedList
           dropdownRef={menuDropdownRef}
           settings={settings}
           refreshAvailable={registry.refreshAvailable.value}
@@ -299,7 +285,7 @@ export default function ColumnFeedList({
               <div className="flex-grow-1 min-w-0 text-truncate">{allTitle}</div>
               {filter.value && (
                 <div className="flex-shrink-0">
-                  <span className="ps-2 text-end opacity-50">
+                  <span className="ps-2 text-end text-muted">
                     {registry.stats.value.total[filter.value]}
                   </span>
                 </div>
@@ -331,7 +317,7 @@ export default function ColumnFeedList({
                       <div className="flex-grow-1 min-w-0 text-truncate">{node.folder.title}</div>
                       {filter.value && (
                         <div className="flex-shrink-0">
-                          <span className="ps-2 text-end opacity-50">
+                          <span className="ps-2 text-end text-muted">
                             {registry.stats.value.folders[node.folder.id]?.[filter.value]}
                           </span>
                         </div>
@@ -366,7 +352,7 @@ export default function ColumnFeedList({
                               </div>
                               <div className="flex-shrink-0 d-flex">
                                 {filter.value && (
-                                  <span className="ps-2 text-end opacity-50">
+                                  <span className="ps-2 text-end text-muted">
                                     {registry.stats.value.feeds[feedNode.feed.id]?.[filter.value]}
                                   </span>
                                 )}
@@ -409,7 +395,7 @@ export default function ColumnFeedList({
                   <div className="flex-grow-1 min-w-0 text-truncate">{node.feed.title}</div>
                   <div className="flex-shrink-0 d-flex">
                     {filter.value && (
-                      <span className="ps-2 text-end opacity-50">
+                      <span className="ps-2 text-end text-muted">
                         {registry.stats.value.feeds[node.feed.id]?.[filter.value]}
                       </span>
                     )}

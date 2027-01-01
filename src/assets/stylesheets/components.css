@@ -208,9 +208,27 @@
   &[aria-checked="true"] {
     color: var(--v-active-fg);
     background-color: var(--v-active-bg);
-    box-shadow: var(--v-shadow-md);
   }
-  /* TODO: implement ui states: default / hover / [aria-checked=true] */
+}
+
+.c-listwrap {
+  /* 2-column layout only: wrapper exists only around expandable rows */
+  &:has(> .c-listitem[aria-checked="true"]) {
+    border-radius: var(--bs-border-radius);
+    box-shadow: var(--v-shadow-lg);
+  }
+
+  .c-listitem[aria-checked="true"] {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .c-listbody {
+    border: 1px solid var(--v-border-color);
+    border-top: 0;
+    border-bottom-left-radius: var(--bs-border-radius);
+    border-bottom-right-radius: var(--bs-border-radius);
+  }
 }
 
 .m-n2 {

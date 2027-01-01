@@ -1,3 +1,20 @@
+export function classNames(
+  ...args: (string | Record<string, boolean> | null | undefined | false)[]
+): string {
+  const out: string[] = [];
+  for (const arg of args) {
+    if (!arg) continue;
+    if (typeof arg === "string") {
+      out.push(arg);
+    } else {
+      for (const [name, enabled] of Object.entries(arg)) {
+        if (enabled) out.push(name);
+      }
+    }
+  }
+  return out.join(" ");
+}
+
 export function scrollto(target: Element, scroll: Element) {
   const padding = 10;
   const targetRect = target.getBoundingClientRect();
@@ -20,6 +37,12 @@ export function scrollto(target: Element, scroll: Element) {
     newPos = absoluteOffset - scrollRect.height + targetRect.height + padding;
   }
   scroll.scrollTo({ top: Math.round(newPos), behavior: "smooth" });
+}
+
+export function scrollPage(scroll: Element, direction: number) {
+  const height = scroll.getBoundingClientRect().height;
+  const newpos = scroll.scrollTop + (height / 2) * direction;
+  scroll.scrollTo({ top: newpos, left: 0, behavior: "smooth" });
 }
 
 export function debounce<T extends (...args: any[]) => any>(fn: T, timeout: number) {

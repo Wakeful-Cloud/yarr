@@ -1,8 +1,10 @@
 export type ItemStatus = "unread" | "read" | "starred";
 
+export type MediaLinkType = "image" | "audio" | "video" | "thumb";
+
 export interface MediaLink {
   url: string;
-  type: string;
+  type: MediaLinkType;
   description?: string;
 }
 
@@ -45,6 +47,7 @@ export interface Settings {
   theme_size: number;
   refresh_rate: number;
   language: string;
+  layout: string;
 }
 
 export interface FeedStat {
@@ -140,4 +143,5 @@ export interface SettingsUpdateData {
   theme_size?: number;
   refresh_rate?: number;
   language?: string;
+  layout?: string;
 }
